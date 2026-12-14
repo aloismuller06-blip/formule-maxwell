@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aloïs Muller — Portfolio Numérique & Travaux Académiques</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        navy: {
+                            950: '#090d16',
+                            900: '#0f172a',
+                            800: '#111827',
+                            700: '#1e3a8a',
+                        },
+                        gold: {
+                            300: '#e2be6d',
+                            400: '#d4af37',
+                            500: '#b48a3e',
+                            600: '#946e2b',
+                        },
+                        ivory: {
+                            50: '#faf8f5',
+                            100: '#f3efe8',
+                            200: '#e5dfd3',
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Google Fonts: Cormorant Garamond & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- MathJax v3 pour le rendu mathématique des équations de Maxwell -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                macros: {
+                    rot: ["\\overrightarrow{\\mathrm{rot}}"],
+                    div: ["\\mathrm{div}"]
+                }
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <!-- html2canvas & jsPDF pour la génération automatique du PDF si le fichier local est absent -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+
+    <style>
+        :root {
+            --bg-body: #faf8f5;
+            --bg-surface: #ffffff;
+            --bg-subtle: #f3efe8;
+            --nav-bg: rgba(250, 248, 245, 0.92);
+            --text-primary: #0f172a;
+            --text-secondary: #334155;
+            --accent-primary: #1e3a8a;
+            --accent-gold: #b48a3e;
+            --border-color: #e5dfd3;
+            --maxwell-bg: #f4f7ff;
+            --maxwell-border: #1e3a8a;
+            --maxwell-header: #1e3a8a;
+            --maxwell-text: #0f172a;
+            --maxwell-subtext: #334155;
+        }
+
+        html.dark,
+        body.dark {
+            --bg-body: #090d16;
+            --bg-surface: #111827;
+            --bg-subtle: #0d1322;
+            --nav-bg: rgba(9, 13, 22, 0.92);
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --accent-primary: #3b82f6;
+            --accent-gold: #e2be6d;
+            --border-color: #1f2937;
+            --maxwell-bg: #111827;
+            --maxwell-border: #e2be6d;
+            --maxwell-header: #1e293b;
+            --maxwell-text: #f8fafc;
+            --maxwell-subtext: #e2be6d;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-primary);
+            transition: background-color 0.25s ease, color 0.25s ease;
+            overflow-x: hidden;
+        }
+
+        header {
+            background-color: var(--nav-bg) !important;
+            border-color: var(--border-color) !important;
+        }
+
+        .theme-surface {
+            background-color: var(--bg-surface) !important;
+            border-color: var(--border-color) !important;
+            color: var(--text-primary) !important;
+        }
+
+        .theme-subtle {
+            background-color: var(--bg-subtle) !important;
+            border-color: var(--border-color) !important;
+        }
+
+        .gold-line {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent-gold), transparent);
+        }
+
+        /* Encadré Overleaf / Maxwell */
+        .maxwell-box {
+            border: 2px solid var(--maxwell-border);
+            background-color: var(--maxwell-bg);
+            color: var(--maxwell-text);
+            transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+        }
+
+        .maxwell-box-header {
+            background-color: var(--maxwell-header);
+            color: #ffffff;
+            border-bottom: 1px solid rgba(226, 190, 109, 0.35);
+        }
+
+        .maxwell-box-grid {
+            background-color: var(--maxwell-bg);
+            color: var(--maxwell-text);
+        }
+
+        .maxwell-eq {
+            color: var(--maxwell-text);
+        }
+
+        .maxwell-caption {
+            color: var(--maxwell-subtext);
+        }
+
+        .view-animate {
+            animation: fadeInView 0.28s ease-out;
+        }
+
+        @keyframes fadeInView {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Impression directe propre si l'utilisateur choisit Imprimer / PDF */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #maxwellA4Sheet, #maxwellA4Sheet * {
+                visibility: visible;
+            }
+            #maxwellA4Sheet {
+                position: fixed;
+                inset: 0;
+                width: 100%;
+                box-shadow: none !important;
+                border: none !important;
+            }
+        }
+
+        /* Adaptation mobile soignée */
+        @media (max-width: 768px) {
+            .nav-inner {
+                flex-wrap: wrap;
+                padding-top: 0.65rem;
+                padding-bottom: 0.65rem;
+                gap: 0.5rem;
+            }
+            .nav-tabs-bar {
+                width: 100%;
+                justify-content: space-between;
+                order: 3;
+                padding-top: 0.5rem;
+                border-top: 1px solid var(--border-color);
+                gap: 0.25rem;
+            }
+            .nav-pill {
+                flex: 1;
+                text-align: center;
+                padding-left: 0.45rem !important;
+                padding-right: 0.45rem !important;
+                font-size: 0.78rem !important;
+            }
+        }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- =====================================================================
+         BARRE DE NAVIGATION COLLANTE
+    ====================================================================== -->
+    <header class="sticky top-0 z-40 backdrop-blur-md border-b">
+        <div class="nav-inner max-w-6xl mx-auto px-4 sm:px-8 py-3 flex items-center justify-between gap-4">
+            
+            <!-- Logo latéral : Sceau Monogramme Noble « AM » miniature (38x38px) + Nom -->
+            <button type="button" onclick="navigateTo('accueil')" class="flex items-center gap-3 group text-left focus:outline-none cursor-pointer shrink-0">
+                <div class="w-[38px] h-[38px] rounded-full bg-navy-900 border border-gold-500/80 flex items-center justify-center p-0.5 shadow-sm group-hover:border-gold-300 group-hover:scale-105 transition">
+                    <svg viewBox="0 0 240 240" width="38" height="38" class="w-full h-full" role="img" aria-label="Sceau Monogramme Noble Aloïs Muller">
+                        <defs>
+                            <linearGradient id="navSealGoldPrimary" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#f5e3b3"/>
+                                <stop offset="50%" stop-color="#d4af37"/>
+                                <stop offset="100%" stop-color="#9e762b"/>
+                            </linearGradient>
+                            <linearGradient id="navSealGoldSoft" x1="100%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#faecc3"/>
+                                <stop offset="55%" stop-color="#e2be6d"/>
+                                <stop offset="100%" stop-color="#b48a3e"/>
+                            </linearGradient>
+                        </defs>
+
+                        <circle cx="120" cy="120" r="108" fill="none" stroke="url(#navSealGoldPrimary)" stroke-width="3"/>
+                        <circle cx="120" cy="120" r="98" fill="none" stroke="url(#navSealGoldPrimary)" stroke-width="1.5" stroke-dasharray="4 4"/>
+                        <polygon points="120,16 125,24 120,32 115,24" fill="url(#navSealGoldSoft)"/>
+                        <polygon points="120,208 125,216 120,224 115,216" fill="url(#navSealGoldSoft)"/>
+                        <polygon points="16,120 24,115 32,120 24,125" fill="url(#navSealGoldPrimary)"/>
+                        <polygon points="208,120 216,115 224,120 216,125" fill="url(#navSealGoldPrimary)"/>
+
+                        <g fill="none" stroke="url(#navSealGoldPrimary)" stroke-width="2.2" stroke-linecap="round">
+                            <path d="M58 172 Q38 142 46 102"/>
+                            <path d="M48 154 Q39 149 38 140"/>
+                            <path d="M44 136 Q35 129 36 120"/>
+                            <path d="M44 117 Q37 109 39 101"/>
+
+                            <path d="M182 172 Q202 142 194 102"/>
+                            <path d="M192 154 Q201 149 202 140"/>
+                            <path d="M196 136 Q205 129 204 120"/>
+                            <path d="M196 117 Q203 109 201 101"/>
+                        </g>
+
+                        <text x="93" y="148" text-anchor="middle" fill="url(#navSealGoldPrimary)" font-family="'Cormorant Garamond', Georgia, serif" font-weight="600" font-size="98">A</text>
+                        <text x="145" y="154" text-anchor="middle" fill="url(#navSealGoldSoft)" font-family="'Cormorant Garamond', Georgia, serif" font-weight="700" font-size="92">M</text>
+                        <line x1="84" y1="178" x2="156" y2="178" stroke="url(#navSealGoldPrimary)" stroke-width="2"/>
+                    </svg>
+                </div>
+                <div>
+                    <span class="font-serif text-lg sm:text-xl font-bold tracking-tight text-navy-900 dark:text-ivory-50 block leading-none">
+                        Aloïs Muller
+                    </span>
+                    <span class="text-[10px] uppercase tracking-[0.2em] text-gold-500 dark:text-gold-300 font-semibold">
+                        Portfolio
+                    </span>
+                </div>
+            </button>
+
+            <!-- Onglets de navigation (4 vues) -->
+            <nav class="nav-tabs-bar flex items-center gap-1.5 sm:gap-2" aria-label="Navigation principale">
+                <button id="nav-accueil" type="button" onclick="navigateTo('accueil')" class="nav-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer">
+                    Accueil
+                </button>
+                <button id="nav-cv" type="button" onclick="navigateTo('cv')" class="nav-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer">
+                    CV
+                </button>
+                <button id="nav-presentation" type="button" onclick="navigateTo('presentation')" class="nav-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer">
+                    Présentation
+                </button>
+                <button id="nav-maxwell" type="button" onclick="navigateTo('maxwell')" class="nav-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer">
+                    Maxwell
+                </button>
+            </nav>
+
+            <!-- Bouton Mode Clair / Sombre -->
+            <button 
+                id="themeToggle" 
+                type="button" 
+                onclick="toggleTheme()" 
+                aria-label="Basculer le mode clair ou sombre"
+                class="px-3 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-navy-800 text-navy-900 dark:text-gold-300 border border-ivory-200 dark:border-gray-700 hover:border-gold-500 transition cursor-pointer flex items-center gap-1.5 shadow-sm shrink-0"
+            >
+                <span id="themeIcon">🌙</span>
+                <span id="themeLabel" class="hidden sm:inline">Mode sombre</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="flex-grow">
+
+        <!-- =====================================================================
+             ONGLET 1 : ACCUEIL
+        ====================================================================== -->
+        <section id="view-accueil" class="view-panel view-animate">
+            
+            <!-- Hero Section Noble -->
+            <div class="relative overflow-hidden bg-navy-900 text-ivory-50 pt-14 pb-20 sm:pt-18 sm:pb-24 px-4 sm:px-8 border-b border-gold-500/35">
+                <div class="pointer-events-none absolute inset-0 opacity-20" style="background: radial-gradient(circle at 50% 24%, #d4af37 0%, transparent 56%);"></div>
+
+                <div class="relative max-w-4xl mx-auto flex flex-col items-center text-center">
+                    
+                    <!-- Grand Sceau Monogramme Noble « AM » (110x110px) -->
+                    <div class="mb-7 group">
+                        <div class="w-[110px] h-[110px] rounded-full bg-navy-950 border border-gold-500/80 shadow-[0_20px_50px_rgba(0,0,0,0.65)] flex items-center justify-center p-1.5 transition-transform duration-500 group-hover:scale-[1.04]">
+                            <svg viewBox="0 0 240 240" width="110" height="110" class="w-full h-full" role="img" aria-label="Sceau Monogramme Noble Aloïs Muller">
+                                <defs>
+                                    <linearGradient id="heroSealGoldPrimary" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#f5e3b3"/>
+                                        <stop offset="50%" stop-color="#d4af37"/>
+                                        <stop offset="100%" stop-color="#9e762b"/>
+                                    </linearGradient>
+                                    <linearGradient id="heroSealGoldSoft" x1="100%" y1="0%" x2="0%" y2="100%">
+                                        <stop offset="0%" stop-color="#faecc3"/>
+                                        <stop offset="55%" stop-color="#e2be6d"/>
+                                        <stop offset="100%" stop-color="#b48a3e"/>
+                                    </linearGradient>
+                                </defs>
+
+                                <circle cx="120" cy="120" r="108" fill="none" stroke="url(#heroSealGoldPrimary)" stroke-width="1.8"/>
+                                <circle cx="120" cy="120" r="99" fill="none" stroke="url(#heroSealGoldPrimary)" stroke-width="0.9" stroke-dasharray="3 3"/>
+                                <polygon points="120,17 124.5,24 120,31 115.5,24" fill="url(#heroSealGoldSoft)"/>
+                                <polygon points="120,209 124.5,216 120,223 115.5,216" fill="url(#heroSealGoldSoft)"/>
+                                <polygon points="17,120 24,115.5 31,120 24,124.5" fill="url(#heroSealGoldPrimary)"/>
+                                <polygon points="209,120 216,115.5 223,120 216,124.5" fill="url(#heroSealGoldPrimary)"/>
+
+                                <g fill="none" stroke="url(#heroSealGoldPrimary)" stroke-width="1.4" stroke-linecap="round">
+                                    <path d="M58 172 Q38 142 46 102"/>
+                                    <path d="M48 154 Q39 149 38 140"/>
+                                    <path d="M44 136 Q35 129 36 120"/>
+                                    <path d="M44 117 Q37 109 39 101"/>
+                                    <path d="M53 162 Q61 156 60 148"/>
+
+                                    <path d="M182 172 Q202 142 194 102"/>
+                                    <path d="M192 154 Q201 149 202 140"/>
+                                    <path d="M196 136 Q205 129 204 120"/>
+                                    <path d="M196 117 Q203 109 201 101"/>
+                                    <path d="M187 162 Q179 156 180 148"/>
+                                </g>
+
+                                <text x="93" y="148" text-anchor="middle" fill="url(#heroSealGoldPrimary)" font-family="'Cormorant Garamond', Georgia, serif" font-weight="600" font-size="96">A</text>
+                                <text x="145" y="154" text-anchor="middle" fill="url(#heroSealGoldSoft)" font-family="'Cormorant Garamond', Georgia, serif" font-weight="700" font-size="90">M</text>
+                                <line x1="84" y1="178" x2="156" y2="178" stroke="url(#heroSealGoldPrimary)" stroke-width="1.3"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <h1 class="font-serif text-4xl sm:text-6xl font-bold tracking-tight text-ivory-50 leading-tight">
+                        Aloïs Muller
+                    </h1>
+
+                    <p class="mt-2 text-sm sm:text-lg font-medium tracking-wide text-gold-300">
+                        Portfolio Numérique &amp; Travaux Académiques
+                    </p>
+
+                    <div class="w-28 gold-line my-6"></div>
+
+                    <p class="max-w-2xl text-sm sm:text-base text-ivory-200/90 leading-relaxed">
+                        Ce portfolio a été conçu dans le cadre du <strong class="text-gold-300 font-semibold">cours de bureautique</strong> afin d’apprendre à maîtriser concrètement les outils numériques disponibles sur Internet et de préparer l’utilisation professionnelle de ces logiciels en vue de mon futur <strong class="text-gold-300 font-semibold">Travail de Fin d’Études (TFE)</strong> et de ma carrière.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Section : Outils & Compétences -->
+            <div class="max-w-6xl mx-auto px-4 sm:px-8 -mt-10 relative z-10">
+                <div class="theme-surface bg-white dark:bg-navy-800 border border-ivory-200 dark:border-gray-800 rounded-2xl p-6 sm:p-8 shadow-lg">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6 pb-3 border-b border-ivory-200 dark:border-gray-800">
+                        <div>
+                            <span class="text-[11px] uppercase tracking-[0.22em] font-bold text-gold-500 dark:text-gold-300">
+                                Environnement Numérique
+                            </span>
+                            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-navy-900 dark:text-ivory-50">
+                                Outils &amp; Compétences
+                            </h2>
+                        </div>
+                        <span class="text-xs text-slate-500 dark:text-slate-400">
+                            Acquis bureautiques &amp; préparation TFE
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <!-- Compétence 1 -->
+                        <div class="theme-subtle rounded-xl p-4 border border-ivory-200 dark:border-gray-800 hover:border-gold-500/60 transition">
+                            <div class="w-9 h-9 rounded-lg bg-navy-700/10 dark:bg-gold-300/10 text-navy-700 dark:text-gold-300 flex items-center justify-center font-serif font-bold text-lg mb-3">
+                                $\Sigma$
+                            </div>
+                            <div class="text-[11px] uppercase tracking-wider font-bold text-gold-500 dark:text-gold-300 mb-1">
+                                Rédaction scientifique
+                            </div>
+                            <h3 class="font-semibold text-sm text-navy-900 dark:text-ivory-50">
+                                LaTeX &amp; Overleaf
+                            </h3>
+                            <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">
+                                Composition de formules mathématiques, tableaux et encadrés structurés.
+                            </p>
+                        </div>
+
+                        <!-- Compétence 2 -->
+                        <div class="theme-subtle rounded-xl p-4 border border-ivory-200 dark:border-gray-800 hover:border-gold-500/60 transition">
+                            <div class="w-9 h-9 rounded-lg bg-navy-700/10 dark:bg-gold-300/10 text-navy-700 dark:text-gold-300 flex items-center justify-center font-mono font-bold text-xs mb-3">
+                                &lt;/&gt;
+                            </div>
+                            <div class="text-[11px] uppercase tracking-wider font-bold text-gold-500 dark:text-gold-300 mb-1">
+                                Développement Web
+                            </div>
+                            <h3 class="font-semibold text-sm text-navy-900 dark:text-ivory-50">
+                                HTML5, CSS3 &amp; JavaScript
+                            </h3>
+                            <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">
+                                Structuration de pages responsives, interfaces interactives et animations.
+                            </p>
+                        </div>
+
+                        <!-- Compétence 3 -->
+                        <div class="theme-subtle rounded-xl p-4 border border-ivory-200 dark:border-gray-800 hover:border-gold-500/60 transition">
+                            <div class="w-9 h-9 rounded-lg bg-navy-700/10 dark:bg-gold-300/10 text-navy-700 dark:text-gold-300 flex items-center justify-center font-bold text-sm mb-3">
+                                🌐
+                            </div>
+                            <div class="text-[11px] uppercase tracking-wider font-bold text-gold-500 dark:text-gold-300 mb-1">
+                                Mise en ligne &amp; Diffusion
+                            </div>
+                            <h3 class="font-semibold text-sm text-navy-900 dark:text-ivory-50">
+                                Bureautique &amp; publication web
+                            </h3>
+                            <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">
+                                Déploiement en ligne de ressources numériques et partage de documents accessibles.
+                            </p>
+                        </div>
+
+                        <!-- Compétence 4 -->
+                        <div class="theme-subtle rounded-xl p-4 border border-ivory-200 dark:border-gray-800 hover:border-gold-500/60 transition">
+                            <div class="w-9 h-9 rounded-lg bg-navy-700/10 dark:bg-gold-300/10 text-navy-700 dark:text-gold-300 flex items-center justify-center font-bold text-sm mb-3">
+                                ❖
+                            </div>
+                            <div class="text-[11px] uppercase tracking-wider font-bold text-gold-500 dark:text-gold-300 mb-1">
+                                Bureautique &amp; Communication
+                            </div>
+                            <h3 class="font-semibold text-sm text-navy-900 dark:text-ivory-50">
+                                Présentations &amp; CV interactifs
+                            </h3>
+                            <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">
+                                Conception de supports visuels clairs et de documents numériques dynamiques.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section : Réalisations & Projets (Grille de 4 cartes) -->
+            <div class="max-w-6xl mx-auto px-4 sm:px-8 pt-16 pb-12">
+                <div class="text-center max-w-xl mx-auto mb-12">
+                    <span class="text-xs uppercase tracking-[0.22em] font-bold text-gold-500 dark:text-gold-300">
+                        Travaux &amp; Perspectives
+                    </span>
+                    <h2 class="font-serif text-3xl sm:text-4xl font-bold text-navy-900 dark:text-ivory-50 mt-1.5">
+                        Réalisations &amp; Projets
+                    </h2>
+                    <div class="w-24 gold-line mx-auto mt-4"></div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    
+                    <!-- Carte 1 : CV Interactif -->
+                    <article class="theme-surface group bg-white dark:bg-navy-800 border border-ivory-200 dark:border-gray-800 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:border-gold-500/70 hover:-translate-y-1 transition flex flex-col justify-between">
+                        <div>
+                            <div onclick="navigateTo('cv')" class="theme-subtle h-48 bg-ivory-100 dark:bg-navy-950 border-b border-ivory-200 dark:border-gray-800 p-5 flex items-center justify-center cursor-pointer">
+                                <div class="w-full max-w-sm h-full rounded-xl bg-white dark:bg-navy-900 border border-gold-500/35 p-4 flex flex-col justify-between shadow-sm group-hover:scale-[1.02] transition">
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-10 h-10 rounded-full bg-navy-900 text-gold-300 font-serif font-bold flex items-center justify-center text-sm border border-gold-500/50">
+                                                AM
+                                            </div>
+                                            <div>
+                                                <div class="text-xs font-bold text-navy-900 dark:text-ivory-50">Aloïs Muller</div>
+                                                <div class="text-[11px] text-gold-500 dark:text-gold-300">Curriculum Vitae</div>
+                                            </div>
+                                        </div>
+                                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-navy-700/10 dark:bg-gold-300/15 text-navy-700 dark:text-gold-300">
+                                            Web Interactif
+                                        </span>
+                                    </div>
+                                    <div class="space-y-2 my-auto">
+                                        <div class="h-2 w-4/5 rounded bg-ivory-200 dark:bg-gray-800"></div>
+                                        <div class="h-2 w-3/5 rounded bg-ivory-200 dark:bg-gray-800"></div>
+                                    </div>
+                                    <div class="flex gap-1.5">
+                                        <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-navy-900 text-gold-300">Parcours</span>
+                                        <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-ivory-100 dark:bg-gray-800 text-navy-900 dark:text-ivory-200">Compétences</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="p-6">
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <span class="text-[11px] uppercase tracking-widest font-bold text-gold-500 dark:text-gold-300">
+                                        Projet 01
+                                    </span>
+                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-navy-700/10 dark:bg-blue-500/15 text-navy-700 dark:text-blue-300">
+                                        Web Interactif
+                                    </span>
+                                </div>
+                                <h3 class="font-serif text-2xl font-bold text-navy-900 dark:text-ivory-50 mb-2">
+                                    CV Interactif
+                                </h3>
+                                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                    Curriculum vitae numérique structuré et interactif conçu pour présenter mon parcours, ma formation et mes compétences techniques.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="px-6 pb-6 flex items-center gap-2.5">
+                            <button type="button" onclick="navigateTo('cv')" class="flex-1 py-2.5 px-4 rounded-xl text-xs font-semibold bg-navy-700 hover:bg-navy-900 text-white transition cursor-pointer">
+                                Ouvrir dans l’onglet CV
+                            </button>
+                            <a href="https://aloismuller06-blip.github.io/CV-interactif/CV_Alois_Muller_Interactif_Compact?lang=fr" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3.5 rounded-xl text-xs font-semibold border border-ivory-200 dark:border-gray-700 text-navy-900 dark:text-ivory-50 hover:border-gold-500 transition" title="Ouvrir dans un nouvel onglet">
+                                ↗
+                            </a>
+                        </div>
+                    </article>
+
+                    <!-- Carte 2 : Présentation Web -->
+                    <article class="theme-surface group bg-white dark:bg-navy-800 border border-ivory-200 dark:border-gray-800 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:border-gold-500/70 hover:-translate-y-1 transition flex flex-col justify-between">
+                        <div>
+                            <div onclick="navigateTo('presentation')" class="theme-subtle h-48 bg-ivory-100 dark:bg-navy-950 border-b border-ivory-200 dark:border-gray-800 p-5 flex items-center justify-center cursor-pointer">
+                                <div class="w-full max-w-sm h-full rounded-xl bg-gradient-to-br from-navy-950 via-navy-900 to-navy-700 text-ivory-50 border border-gold-500/40 p-4 flex flex-col justify-between shadow-sm group-hover:scale-[1.02] transition">
+                                    <div class="flex items-center justify-between text-[10px] uppercase tracking-widest text-gold-300">
+                                        <span>Diaporama HTML</span>
+                                        <span>Slides</span>
+                                    </div>
+                                    <div class="text-center my-auto">
+                                        <div class="font-serif text-xl font-bold text-ivory-50">Présentation Web</div>
+                                        <div class="text-[11px] text-ivory-200/75 mt-0.5">Support visuel de soutenance</div>
+                                    </div>
+                                    <div class="flex justify-center gap-1.5">
+                                        <span class="w-6 h-1 rounded-full bg-gold-300"></span>
+                                        <span class="w-6 h-1 rounded-full bg-ivory-50/25"></span>
+                                        <span class="w-6 h-1 rounded-full bg-ivory-50/25"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="p-6">
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <span class="text-[11px] uppercase tracking-widest font-bold text-gold-500 dark:text-gold-300">
+                                        Projet 02
+                                    </span>
+                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-navy-700/10 dark:bg-blue-500/15 text-navy-700 dark:text-blue-300">
+                                        Diaporama HTML
+                                    </span>
+                                </div>
+                                <h3 class="font-serif text-2xl font-bold text-navy-900 dark:text-ivory-50 mb-2">
+                                    Présentation Web
+                                </h3>
+                                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                    Diaporama interactif développé en HTML pour structurer et animer une présentation orale claire en préparation au futur TFE.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="px-6 pb-6 flex items-center gap-2.5">
+                            <button type="button" onclick="navigateTo('presentation')" class="flex-1 py-2.5 px-4 rounded-xl text-xs font-semibold bg-navy-700 hover:bg-navy-900 text-white transition cursor-pointer">
+                                Ouvrir dans l’onglet Présentation
+                            </button>
+                            <a href="https://aloismuller06-blip.github.io/powerpoint/" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3.5 rounded-xl text-xs font-semibold border border-ivory-200 dark:border-gray-700 text-navy-900 dark:text-ivory-50 hover:border-gold-500 transition" title="Ouvrir dans un nouvel onglet">
+                                ↗
+                            </a>
+                        </div>
+                    </article>
+
+                    <!-- Carte 3 : Équations de Maxwell -->
+                    <article class="theme-surface group bg-white dark:bg-navy-800 border border-ivory-200 dark:border-gray-800 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:border-gold-500/70 hover:-translate-y-1 transition flex flex-col justify-between">
+                        <div>
+                            <div onclick="navigateTo('maxwell')" class="theme-subtle h-48 bg-ivory-100 dark:bg-navy-950 border-b border-ivory-200 dark:border-gray-800 p-5 flex items-center justify-center cursor-pointer">
+                                <div class="w-full max-w-sm h-full rounded-xl bg-white text-navy-900 border border-navy-700/30 shadow-sm overflow-hidden flex flex-col group-hover:scale-[1.02] transition">
+                                    <div class="bg-[#1e3a8a] text-white text-[11px] font-bold px-3 py-1.5 flex items-center justify-between">
+                                        <span>Les quatre équations de Maxwell</span>
+                                        <span class="text-[9px] uppercase tracking-wider opacity-80">LaTeX</span>
+                                    </div>
+                                    <div class="flex-1 bg-[#f4f7ff] grid grid-cols-2 items-center justify-items-center p-2 text-[11px] text-slate-900">
+                                        <div>$\div(\vec{E}) = \frac{\rho}{\epsilon_0}$</div>
+                                        <div>$\rot(\vec{E}) = -\frac{\partial \vec{B}}{\partial t}$</div>
+                                        <div>$\div(\vec{B}) = 0$</div>
+                                        <div>$\rot(\vec{B}) = \mu_0\vec{J} + \frac{1}{c^2}\frac{\partial \vec{E}}{\partial t}$</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="p-6">
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <span class="text-[11px] uppercase tracking-widest font-bold text-gold-500 dark:text-gold-300">
+                                        Projet 03
+                                    </span>
+                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-navy-700/10 dark:bg-blue-500/15 text-navy-700 dark:text-blue-300">
+                                        LaTeX / PDF
+                                    </span>
+                                </div>
+                                <h3 class="font-serif text-2xl font-bold text-navy-900 dark:text-ivory-50 mb-2">
+                                    Équations de Maxwell
+                                </h3>
+                                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                    Composition scientifique rigoureuse des quatre équations fondamentales de l’électromagnétisme réalisée sous Overleaf et exportée en PDF.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="px-6 pb-6 flex items-center gap-2.5">
+                            <button type="button" onclick="navigateTo('maxwell')" class="flex-1 py-2.5 px-4 rounded-xl text-xs font-semibold bg-navy-700 hover:bg-navy-900 text-white transition cursor-pointer">
+                                Ouvrir dans l’onglet Maxwell
+                            </button>
+                            <button type="button" onclick="openMaxwellPdf(this)" class="py-2.5 px-3.5 rounded-xl text-xs font-semibold border border-ivory-200 dark:border-gray-700 text-navy-900 dark:text-ivory-50 hover:border-gold-500 transition cursor-pointer" title="Ouvrir / Télécharger le PDF">
+                                PDF ↗
+                            </button>
+                        </div>
+                    </article>
+
+                    <!-- Carte 4 : Travail de Fin d'Études (TFE) — En préparation -->
+                    <article class="theme-surface bg-white/80 dark:bg-navy-800/75 border border-dashed border-gold-500/60 rounded-2xl overflow-hidden shadow-sm opacity-90 hover:opacity-100 transition flex flex-col justify-between">
+                        <div>
+                            <div class="theme-subtle h-48 bg-ivory-100/80 dark:bg-navy-950/80 border-b border-ivory-200 dark:border-gray-800 p-5 flex items-center justify-center">
+                                <div class="w-full max-w-sm h-full rounded-xl border border-dashed border-gold-500/50 bg-white/60 dark:bg-navy-900/60 p-4 flex flex-col items-center justify-center text-center">
+                                    <div class="w-11 h-11 rounded-full bg-gold-500/15 text-gold-500 dark:text-gold-300 flex items-center justify-center font-serif font-bold text-lg mb-2.5 border border-gold-500/35">
+                                        TFE
+                                    </div>
+                                    <span class="text-xs font-semibold text-navy-900 dark:text-ivory-50">
+                                        Espace Réservé — Travail de Fin d’Études
+                                    </span>
+                                    <span class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+                                        Rédaction LaTeX &amp; Soutenance
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="p-6">
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <span class="text-[11px] uppercase tracking-widest font-bold text-slate-400">
+                                        Projet 04 &bull; À venir
+                                    </span>
+                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-gold-500/15 text-gold-600 dark:text-gold-300 border border-gold-500/40">
+                                        En préparation
+                                    </span>
+                                </div>
+                                <h3 class="font-serif text-2xl font-bold text-navy-900 dark:text-ivory-50 mb-2">
+                                    Travail de Fin d’Études (TFE)
+                                </h3>
+                                <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                                    Emplacement dédié à l’accueil de mon futur mémoire de fin d’études, de sa bibliographie scientifique et de son support de présentation finale.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="px-6 pb-6">
+                            <div class="w-full py-2.5 px-4 rounded-xl text-xs font-semibold text-center bg-ivory-100 dark:bg-gray-800/80 text-gold-600 dark:text-gold-300 border border-gold-500/30 select-none">
+                                Publication prévue prochainement
+                            </div>
+                        </div>
+                    </article>
+
+                </div>
+            </div>
+
+            <!-- Section : Contact en bas de l'accueil -->
+            <div class="max-w-4xl mx-auto px-4 sm:px-8 pb-16 pt-4">
+                <div class="theme-surface bg-white dark:bg-navy-800 border border-ivory-200 dark:border-gray-800 rounded-2xl p-6 sm:p-8 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6">
+                    <div class="text-center md:text-left">
+                        <span class="text-[11px] uppercase tracking-[0.22em] font-bold text-gold-500 dark:text-gold-300">
+                            Contact &amp; Échanges
+                        </span>
+                        <h3 class="font-serif text-2xl sm:text-3xl font-bold text-navy-900 dark:text-ivory-50 mt-1">
+                            Me contacter
+                        </h3>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1">
+                            Cliquez sur le bouton ci-contre pour ouvrir directement votre application de messagerie.
+                        </p>
+                    </div>
+                    <div class="flex flex-col items-center md:items-end justify-center w-full md:w-auto gap-2">
+                        <a 
+                            href="mailto:aloismuller06@gmail.com"
+                            onclick="handleMailClick()"
+                            class="w-full sm:w-auto px-6 py-3.5 rounded-xl text-sm font-semibold bg-navy-700 hover:bg-navy-900 text-white shadow-sm transition flex items-center justify-center gap-2.5"
+                        >
+                            <span>✉️</span>
+                            <span>aloismuller06@gmail.com</span>
+                        </a>
+                        <span id="mailFeedback" class="text-[11px] text-gold-600 dark:text-gold-300 font-medium opacity-0 transition-opacity duration-300 text-center md:text-right max-w-xs">
+                            Adresse copiée ! (Note : l’aperçu intégré bloque l’ouverture des logiciels externes, mais le lien ouvrira votre messagerie une fois publié sur GitHub Pages.)
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             ONGLET 2 : CURRICULUM VITAE INTERACTIF
+        ====================================================================== -->
+        <section id="view-cv" class="view-panel hidden view-animate max-w-6xl mx-auto px-4 sm:px-8 py-8 sm:py-10">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-ivory-200 dark:border-gray-800">
+                <div>
+                    <span class="text-[11px] uppercase tracking-[0.22em] font-bold text-gold-500 dark:text-gold-300">
+                        Parcours &amp; Compétences
+                    </span>
+                    <h2 class="font-serif text-3xl sm:text-4xl font-bold text-navy-900 dark:text-ivory-50">
+                        Curriculum Vitae Interactif
+                    </h2>
+                </div>
+                <div class="flex items-center gap-3 flex-wrap">
+                    <button 
+                        type="button"
+                        onclick="navigateTo('accueil')" 
+                        class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-white dark:bg-navy-800 text-navy-900 dark:text-ivory-50 border border-ivory-200 dark:border-gray-700 hover:border-gold-500 transition cursor-pointer"
+                    >
+                        &larr; Retour à l’accueil
+                    </button>
+                    <a 
+                        href="https://aloismuller06-blip.github.io/CV-interactif/CV_Alois_Muller_Interactif_Compact?lang=fr" 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-navy-700 hover:bg-navy-900 text-white shadow-sm transition"
+                    >
+                        Ouvrir dans un nouvel onglet ↗
+                    </a>
+                </div>
+            </div>
+
+            <div class="w-full h-[82vh] rounded-2xl overflow-hidden border border-gold-500/40 bg-white dark:bg-navy-800 shadow-lg">
+                <iframe 
+                    src="https://aloismuller06-blip.github.io/CV-interactif/CV_Alois_Muller_Interactif_Compact?lang=fr" 
+                    title="Curriculum Vitae Interactif Aloïs Muller" 
+                    class="w-full h-full border-0"
+                    loading="lazy"
+                ></iframe>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             ONGLET 3 : PRÉSENTATION WEB
+        ====================================================================== -->
+        <section id="view-presentation" class="view-panel hidden view-animate max-w-6xl mx-auto px-4 sm:px-8 py-8 sm:py-10">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-ivory-200 dark:border-gray-800">
+                <div>
+                    <span class="text-[11px] uppercase tracking-[0.22em] font-bold text-gold-500 dark:text-gold-300">
+                        Diaporama Numérique
+                    </span>
+                    <h2 class="font-serif text-3xl sm:text-4xl font-bold text-navy-900 dark:text-ivory-50">
+                        Présentation Web
+                    </h2>
+                </div>
+                <div class="flex items-center gap-3 flex-wrap">
+                    <button 
+                        type="button"
+                        onclick="navigateTo('accueil')" 
+                        class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-white dark:bg-navy-800 text-navy-900 dark:text-ivory-50 border border-ivory-200 dark:border-gray-700 hover:border-gold-500 transition cursor-pointer"
+                    >
+                        &larr; Retour à l’accueil
+                    </button>
+                    <a 
+                        href="https://aloismuller06-blip.github.io/powerpoint/" 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-navy-700 hover:bg-navy-900 text-white shadow-sm transition"
+                    >
+                        Ouvrir dans un nouvel onglet ↗
+                    </a>
+                </div>
+            </div>
+
+            <div class="w-full h-[82vh] rounded-2xl overflow-hidden border border-gold-500/40 bg-white dark:bg-navy-800 shadow-lg">
+                <iframe 
+                    src="https://aloismuller06-blip.github.io/powerpoint/" 
+                    title="Présentation Web Aloïs Muller" 
+                    class="w-full h-full border-0"
+                    loading="lazy"
+                ></iframe>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             ONGLET 4 : LES QUATRE ÉQUATIONS DE MAXWELL
+        ====================================================================== -->
+        <section id="view-maxwell" class="view-panel hidden view-animate max-w-5xl mx-auto px-4 sm:px-8 py-8 sm:py-12">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-4 border-b border-ivory-200 dark:border-gray-800">
+                <div>
+                    <span class="text-[11px] uppercase tracking-[0.22em] font-bold text-gold-500 dark:text-gold-300">
+                        Composition Scientifique LaTeX
+                    </span>
+                    <h2 class="font-serif text-3xl sm:text-4xl font-bold text-navy-900 dark:text-ivory-50">
+                        Les quatre équations de Maxwell
+                    </h2>
+                </div>
+                <div class="flex items-center gap-2.5 flex-wrap">
+                    <button 
+                        type="button"
+                        onclick="navigateTo('accueil')" 
+                        class="px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-white dark:bg-navy-800 text-navy-900 dark:text-ivory-50 border border-ivory-200 dark:border-gray-700 hover:border-gold-500 transition cursor-pointer"
+                    >
+                        &larr; Accueil
+                    </button>
+                    <button 
+                        type="button"
+                        onclick="copyMaxwellLatex(this)" 
+                        class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-navy-900 hover:bg-navy-800 text-gold-300 border border-gold-500/40 transition cursor-pointer"
+                    >
+                        Copier le code LaTeX
+                    </button>
+                    <button 
+                        type="button"
+                        onclick="openMaxwellPdf(this)" 
+                        class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-navy-700 hover:bg-navy-900 text-white shadow-sm transition cursor-pointer flex items-center gap-1.5"
+                    >
+                        <span>Ouvrir / Télécharger le PDF ↗</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Encadré style Overleaf (tcolorbox) rendu via MathJax -->
+            <div id="maxwellInteractiveBox" class="maxwell-box rounded-2xl overflow-hidden shadow-xl">
+                <div class="maxwell-box-header px-6 py-4 font-serif font-bold text-xl sm:text-2xl flex items-center justify-between">
+                    <span>Les quatre équations de Maxwell</span>
+                    <span class="font-sans text-[11px] uppercase tracking-widest bg-white/15 px-3 py-1 rounded-full">Overleaf / LaTeX</span>
+                </div>
+                <div class="maxwell-box-grid p-8 sm:p-14 grid grid-cols-1 md:grid-cols-2 gap-10 sm:gap-12 text-center items-center">
+                    <div class="flex flex-col items-center gap-2">
+                        <div class="maxwell-eq text-xl sm:text-2xl">$$\div(\vec{E}) = \dfrac{\rho}{\epsilon_0}$$</div>
+                        <div class="maxwell-caption text-sm italic">(Maxwell-Gauss)</div>
+                    </div>
+                    <div class="flex flex-col items-center gap-2">
+                        <div class="maxwell-eq text-xl sm:text-2xl">$$\rot(\vec{E}) = -\dfrac{\partial \vec{B}}{\partial t}$$</div>
+                        <div class="maxwell-caption text-sm italic">(Maxwell-Faraday)</div>
+                    </div>
+                    <div class="flex flex-col items-center gap-2">
+                        <div class="maxwell-eq text-xl sm:text-2xl">$$\div(\vec{B}) = 0$$</div>
+                        <div class="maxwell-caption text-sm italic">(Maxwell-Flux)</div>
+                    </div>
+                    <div class="flex flex-col items-center gap-2">
+                        <div class="maxwell-eq text-xl sm:text-2xl">$$\rot(\vec{B}) = \mu_0 \vec{J} + \dfrac{1}{c^2} \dfrac{\partial \vec{E}}{\partial t}$$</div>
+                        <div class="maxwell-caption text-sm italic">(Maxwell-Ampère)</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Visionneuse PDF intelligente (utilise formule_de_maxwell.pdf si présent, sinon affiche la feuille A4 compilée sans erreur) -->
+            <div class="mt-10">
+                <div class="flex items-center justify-between mb-3 flex-wrap gap-2">
+                    <h3 class="font-serif text-xl font-bold text-navy-900 dark:text-ivory-50">
+                        Aperçu du document PDF
+                    </h3>
+                    <span id="pdfStatusBadge" class="text-xs text-slate-500 dark:text-slate-400">
+                        Rendu document A4 (LaTeX / Overleaf)
+                    </span>
+                </div>
+
+                <!-- Conteneur Iframe si le fichier PDF existe sur le serveur -->
+                <div id="pdfIframeContainer" class="hidden w-full h-[76vh] rounded-2xl overflow-hidden border border-gold-500/40 bg-white dark:bg-navy-800 shadow-lg">
+                    <iframe 
+                        id="maxwellPdfIframe"
+                        src="" 
+                        title="Document PDF Les quatre équations de Maxwell" 
+                        class="w-full h-full border-0"
+                    ></iframe>
+                </div>
+
+                <!-- Feuille A4 de repli (garantit 0 erreur si formule_de_maxwell.pdf n'est pas encore sur le serveur) -->
+                <div id="maxwellA4Container" class="w-full rounded-2xl border border-gold-500/40 bg-slate-200/70 dark:bg-navy-950 p-4 sm:p-10 shadow-inner flex justify-center">
+                    <div id="maxwellA4Sheet" class="w-full max-w-[720px] bg-white text-slate-900 rounded-md shadow-xl p-6 sm:p-12 border border-slate-300">
+                        <div class="text-right text-[11px] text-slate-400 mb-6 font-serif">
+                            Aloïs Muller — Cours de Bureautique
+                        </div>
+                        <div style="border: 2px solid #1e3a8a; border-radius: 10px; overflow: hidden; background: #f4f7ff;">
+                            <div style="background: #1e3a8a; color: #ffffff; padding: 12px 20px; font-weight: 700; font-size: 1.15rem;">
+                                Les quatre équations de Maxwell
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-8 p-8 sm:p-10 text-center items-center" style="color: #0f172a;">
+                                <div>
+                                    <div class="text-lg sm:text-xl">$$\div(\vec{E}) = \dfrac{\rho}{\epsilon_0}$$</div>
+                                    <div class="text-xs italic text-slate-600 mt-1">(Maxwell-Gauss)</div>
+                                </div>
+                                <div>
+                                    <div class="text-lg sm:text-xl">$$\rot(\vec{E}) = -\dfrac{\partial \vec{B}}{\partial t}$$</div>
+                                    <div class="text-xs italic text-slate-600 mt-1">(Maxwell-Faraday)</div>
+                                </div>
+                                <div>
+                                    <div class="text-lg sm:text-xl">$$\div(\vec{B}) = 0$$</div>
+                                    <div class="text-xs italic text-slate-600 mt-1">(Maxwell-Flux)</div>
+                                </div>
+                                <div>
+                                    <div class="text-lg sm:text-xl">$$\rot(\vec{B}) = \mu_0 \vec{J} + \dfrac{1}{c^2} \dfrac{\partial \vec{E}}{\partial t}$$</div>
+                                    <div class="text-xs italic text-slate-600 mt-1">(Maxwell-Ampère)</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-10 text-center text-[11px] text-slate-400">
+                            1
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- =====================================================================
+         PIED DE PAGE
+    ====================================================================== -->
+    <footer class="bg-navy-900 text-ivory-200/80 border-t border-gold-500/35 py-8 px-4 mt-12">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+            <div class="flex items-center gap-2.5">
+                <span class="font-serif text-base font-bold text-gold-300">AM</span>
+                <span>&bull;</span>
+                <span>Aloïs Muller — Portfolio réalisé dans le cadre du cours de bureautique</span>
+            </div>
+            <div class="text-ivory-200/60">
+                Préparation TFE &amp; Parcours Professionnel
+            </div>
+        </div>
+    </footer>
+
+    <!-- =====================================================================
+         SCRIPTS DE NAVIGATION, THÈME, GÉNÉRATION PDF & PRESSE-PAPIERS
+    ====================================================================== -->
+    <script>
+        const validTabs = ['accueil', 'cv', 'presentation', 'maxwell'];
+        let localMaxwellPdfExists = false;
+
+        // Vérifie silencieusement si ./formule_de_maxwell.pdf existe sur le serveur (ex. GitHub Pages)
+        (function checkLocalMaxwellPdf() {
+            if (window.location.protocol === 'blob:' || window.location.protocol === 'about:') {
+                localMaxwellPdfExists = false;
+                return;
+            }
+            fetch('./formule_de_maxwell.pdf', { method: 'HEAD' })
+                .then(res => {
+                    if (res.ok) {
+                        localMaxwellPdfExists = true;
+                        const iframeContainer = document.getElementById('pdfIframeContainer');
+                        const iframeEl = document.getElementById('maxwellPdfIframe');
+                        const a4Container = document.getElementById('maxwellA4Container');
+                        const badge = document.getElementById('pdfStatusBadge');
+                        if (iframeEl && iframeContainer && a4Container) {
+                            iframeEl.src = './formule_de_maxwell.pdf';
+                            iframeContainer.classList.remove('hidden');
+                            a4Container.classList.add('hidden');
+                            if (badge) badge.textContent = 'Document PDF officiel (formule_de_maxwell.pdf)';
+                        }
+                    }
+                })
+                .catch(() => {
+                    localMaxwellPdfExists = false;
+                });
+        })();
+
+        // Ouvre ./formule_de_maxwell.pdf s'il est hébergé, sinon génère et télécharge/ouvre un vrai PDF à la volée
+        async function openMaxwellPdf(btn) {
+            if (localMaxwellPdfExists) {
+                window.open('./formule_de_maxwell.pdf', '_blank', 'noopener,noreferrer');
+                return;
+            }
+
+            const originalText = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<span>Génération du PDF...</span>';
+            }
+
+            try {
+                // Bascule brièvement sur l'onglet Maxwell si lancé depuis l'accueil pour capturer la feuille A4 rendue par MathJax
+                const wasHidden = document.getElementById('view-maxwell').classList.contains('hidden');
+                if (wasHidden) {
+                    navigateTo('maxwell');
+                    await new Promise(r => setTimeout(r, 450));
+                }
+
+                const sheet = document.getElementById('maxwellA4Sheet');
+                if (window.html2canvas && window.jspdf && sheet) {
+                    const canvas = await window.html2canvas(sheet, {
+                        scale: 2,
+                        backgroundColor: '#ffffff',
+                        useCORS: true
+                    });
+                    const imgData = canvas.toDataURL('image/png');
+                    const { jsPDF } = window.jspdf;
+                    const pdf = new jsPDF({
+                        orientation: 'portrait',
+                        unit: 'mm',
+                        format: 'a4'
+                    });
+
+                    const pageWidth = pdf.internal.pageSize.getWidth();
+                    const margin = 15;
+                    const imgWidth = pageWidth - margin * 2;
+                    const imgHeight = (canvas.height * imgWidth) / canvas.width;
+
+                    pdf.addImage(imgData, 'PNG', margin, 20, imgWidth, imgHeight);
+
+                    const pdfBlob = pdf.output('blob');
+                    const blobUrl = URL.createObjectURL(pdfBlob);
+                    const opened = window.open(blobUrl, '_blank');
+                    if (!opened) {
+                        pdf.save('formule_de_maxwell.pdf');
+                    }
+                } else {
+                    window.print();
+                }
+            } catch (err) {
+                window.print();
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = originalText;
+                }
+            }
+        }
+
+        function navigateTo(tabName, updateHash = true) {
+            if (!validTabs.includes(tabName)) tabName = 'accueil';
+
+            validTabs.forEach(name => {
+                const panel = document.getElementById('view-' + name);
+                const btn = document.getElementById('nav-' + name);
+                if (!panel || !btn) return;
+
+                if (name === tabName) {
+                    panel.classList.remove('hidden');
+                    btn.classList.add('bg-navy-700', 'dark:bg-gold-500', 'text-white', 'shadow-sm');
+                    btn.classList.remove('text-navy-900', 'hover:text-navy-700', 'dark:text-ivory-200', 'dark:hover:text-gold-300');
+                } else {
+                    panel.classList.add('hidden');
+                    btn.classList.remove('bg-navy-700', 'dark:bg-gold-500', 'text-white', 'shadow-sm');
+                    btn.classList.add('text-navy-900', 'hover:text-navy-700', 'dark:text-ivory-200', 'dark:hover:text-gold-300');
+                }
+            });
+
+            if (updateHash) {
+                try {
+                    history.replaceState(null, '', '#' + tabName);
+                } catch (e) {}
+            }
+
+            if ((tabName === 'maxwell' || tabName === 'accueil') && window.MathJax && MathJax.typesetPromise) {
+                MathJax.typesetPromise([document.getElementById('view-' + tabName)]);
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function syncFromHash() {
+            const hash = window.location.hash.replace('#', '').toLowerCase();
+            navigateTo(validTabs.includes(hash) ? hash : 'accueil', false);
+        }
+
+        window.addEventListener('hashchange', syncFromHash);
+        syncFromHash();
+
+        // Gestion du thème Clair / Sombre sécurisée
+        function applyThemeState(isDark) {
+            document.documentElement.classList.toggle('dark', isDark);
+            if (document.body) {
+                document.body.classList.toggle('dark', isDark);
+            }
+            const iconEl = document.getElementById('themeIcon');
+            const labelEl = document.getElementById('themeLabel');
+            if (iconEl) iconEl.textContent = isDark ? '☀️' : '🌙';
+            if (labelEl) labelEl.textContent = isDark ? 'Mode clair' : 'Mode sombre';
+        }
+
+        function toggleTheme() {
+            const isDark = !document.documentElement.classList.contains('dark');
+            applyThemeState(isDark);
+            try {
+                window.localStorage.setItem('alois_muller_portfolio_theme', isDark ? 'dark' : 'light');
+            } catch (e) {}
+        }
+
+        (function initTheme() {
+            let savedTheme = null;
+            try {
+                savedTheme = window.localStorage.getItem('alois_muller_portfolio_theme');
+            } catch (e) {}
+            applyThemeState(savedTheme === 'dark');
+        })();
+
+        // Copie universelle compatible iFrame et navigateur standard
+        function copyToClipboard(text, onSuccess) {
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(onSuccess).catch(() => fallbackCopy(text, onSuccess));
+            } else {
+                fallbackCopy(text, onSuccess);
+            }
+        }
+
+        function fallbackCopy(text, onSuccess) {
+            const textArea = document.createElement('textarea');
+            textArea.value = text;
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-9999px';
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            try {
+                if (document.execCommand('copy') && onSuccess) {
+                    onSuccess();
+                }
+            } catch (e) {}
+            document.body.removeChild(textArea);
+        }
+
+        function handleMailClick() {
+            copyToClipboard('aloismuller06@gmail.com');
+            const feedback = document.getElementById('mailFeedback');
+            if (feedback) {
+                feedback.classList.remove('opacity-0');
+                setTimeout(() => {
+                    feedback.classList.add('opacity-0');
+                }, 3500);
+            }
+        }
+
+        // Code LaTeX complet Overleaf pour les équations de Maxwell
+        const maxwellLatexCode = `\\documentclass{article}
+\\usepackage[utf8]{inputenc}
+\\usepackage[T1]{fontenc}
+\\usepackage{amsmath}
+\\usepackage[most]{tcolorbox}
+
+\\begin{document}
+
+\\begin{tcolorbox}[
+    colback=blue!3!white,
+    colframe=blue!50!black,
+    title=\\textbf{Les quatre équations de Maxwell},
+    fonttitle=\\large,
+    arc=3mm,
+    boxrule=0.8pt
+]
+
+\\renewcommand{\\arraystretch}{2.4}
+\\centering
+\\begin{tabular}{c @{\\hspace{2cm}} c}
+    $\\mathrm{div}(\\vec{E}) = \\dfrac{\\rho}{\\epsilon_0}$ & 
+    $\\overrightarrow{\\mathrm{rot}}(\\vec{E}) = -\\dfrac{\\partial \\vec{B}}{\\partial t}$ \\\\
+    \\textit{\\small (Maxwell-Gauss)} & \\textit{\\small (Maxwell-Faraday)} \\\\[0.6cm]
+    
+    $\\mathrm{div}(\\vec{B}) = 0$ & 
+    $\\overrightarrow{\\mathrm{rot}}(\\vec{B}) = \\mu_0 \\vec{J} + \\dfrac{1}{c^2} \\dfrac{\\partial \\vec{E}}{\\partial t}$ \\\\
+    \\textit{\\small (Maxwell-Flux)} & \\textit{\\small (Maxwell-Ampère)}
+\\end{tabular}
+
+\\end{tcolorbox}
+
+\\end{document}`;
+
+        function copyMaxwellLatex(btn) {
+            copyToClipboard(maxwellLatexCode, () => {
+                const original = btn.textContent;
+                btn.textContent = '✓ Code LaTeX copié !';
+                setTimeout(() => {
+                    btn.textContent = original;
+                }, 1800);
+            });
+        }
+    </script>
+</body>
+</html>
